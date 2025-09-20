@@ -1,0 +1,237 @@
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+            child: Text(
+          "hello world",
+          style: TextStyle(
+              fontSize: 40, fontWeight: FontWeight.bold, color: Colors.red,fontStyle: FontStyle.italic),
+        )),
+      ),
+    );
+  }
+}  
+
+========================================================================
+
+class TodoeyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: TaskScreen(),
+    );
+  }
+}
+
+class TaskScreen extends StatefulWidget {
+  @override
+  _TaskScreenState createState() => _TaskScreenState();
+}
+
+class _TaskScreenState extends State<TaskScreen> {
+  List<Task> tasks = [
+    Task(name: 'Buy Milk'),
+    Task(name: 'Buy Egg'),
+    Task(name: 'Buy Bread'),
+    Task(name: 'study flutter aa')
+  ];
+
+  void addTask(String taskName) {
+    setState(() {
+      tasks.add(Task(name: taskName));
+    });
+    Navigator.pop(context);
+  }
+
+  void toggleTaskState(int index) {
+    setState(() {
+      tasks[index].toggleDone();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.lightBlue,
+      appBar: AppBar(
+        backgroundColor: Colors.lightBlue,
+        elevation: 0,
+        title: Row(
+          children: [
+            Icon(Icons.list, size: 30, color: Colors.white),
+            SizedBox(width: 10),
+            Text(
+              'Todoey',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+              '${tasks.length} Tasks',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 20.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(30),
+                  topRight: Radius.circular(30),
+                ),
+              ),
+              child: TaskList(
+                tasks: tasks,
+                toggleTaskState: toggleTaskState,
+              ),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.lightBlue,
+        child: Icon(Icons.add),
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            builder: (context) => AddTaskScreen(addTask: addTask),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class Task {
+  final String name;
+  bool isDone;
+
+  Task({required this.name, this.isDone = false});
+
+  void toggleDone() {
+    isDone = !isDone;
+  }
+}
+
+class TaskList extends StatelessWidget {
+  final List<Task> tasks;
+  final Function(int) toggleTaskState;
+
+  TaskList({required this.tasks, required this.toggleTaskState});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: tasks.length,
+      itemBuilder: (context, index) {
+        return TaskTile(
+          taskName: tasks[index].name,
+          isChecked: tasks[index].isDone,
+          toggleCheckbox: (value) => toggleTaskState(index),
+        );
+      },
+    );
+  }
+}
+
+class TaskTile extends StatelessWidget {
+  final String taskName;
+  final bool isChecked;
+  final Function(bool?) toggleCheckbox;
+
+  TaskTile({
+    required this.taskName,
+    required this.isChecked,
+    required this.toggleCheckbox,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(
+        taskName,
+        style: TextStyle(
+          decoration: isChecked ? TextDecoration.lineThrough : null,
+        ),
+      ),
+      trailing: Checkbox(
+        value: isChecked,
+        onChanged: toggleCheckbox,
+      ),
+    );
+  }
+}
+
+class AddTaskScreen extends StatelessWidget {
+  final Function(String) addTask;
+
+  AddTaskScreen({required this.addTask});
+
+  @override
+  Widget build(BuildContext context) {
+    String? newTaskTitle;
+
+    return Container(
+      padding: EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Add Tasks',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.lightBlue,
+            ),
+          ),
+          TextField(
+            autofocus: true,
+            onChanged: (value) {
+              newTaskTitle = value;
+            },
+            decoration: InputDecoration(
+              border: UnderlineInputBorder(),
+              hintText: 'Enter task name',
+            ),
+          ),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              if (newTaskTitle != null && newTaskTitle!.isNotEmpty) {
+                addTask(newTaskTitle!);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue,
+              minimumSize: Size(double.infinity, 40),
+            ),
+            child: Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+}
